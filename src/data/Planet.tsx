@@ -1,15 +1,24 @@
 import { useState } from "react";
+import * as THREE from "three";
 import { Html } from "@react-three/drei";
 
 type PlanetProps = {
+  planetName?: string;
+  planetColor: string;
+  coords: THREE.Vector3;
   selected: boolean;
-  onSelect: () => void;
+  setSelected: (selected: boolean) => void;
+  setCoords: (coords: THREE.Vector3) => void;
 };
 
-export default function Planet({ onSelect }: PlanetProps, selected = true) {
+export default function Planet(
+  { planetName, planetColor, setSelected, coords, setCoords }: PlanetProps,
+  selected = true,
+) {
   const [hovered, setHovered] = useState(false);
   return (
     <mesh
+      position={coords}
       scale={hovered && !selected ? 1.08 : 1}
       onPointerOver={() => {
         setHovered(true);
@@ -19,23 +28,22 @@ export default function Planet({ onSelect }: PlanetProps, selected = true) {
         setHovered(false);
         document.body.style.cursor = "default";
       }}
-      onClick={onSelect}
+      onClick={() => {
+        setSelected(true);
+        setCoords(coords);
+      }}
     >
       <sphereGeometry args={[1, 64, 64]} />
-      <meshStandardMaterial color="#01f870" roughness={0.65} metalness={0.1} />
+      <meshStandardMaterial
+        color={planetColor}
+        roughness={0.65}
+        metalness={0.1}
+      />
       {hovered && (
         <Html position={[0, 1.4, 0]} center>
-          <div className="planet-label">Test Planet</div>
+          <div className="planet-label">{planetName || "Test Planet"}</div>
         </Html>
       )}
     </mesh>
   );
 }
-
-// export const planets = [
-//   {
-//     id: "1",
-//     name: "Test",
-//     position: [0, 0, 0],
-//   },
-// ];
