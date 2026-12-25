@@ -1,20 +1,32 @@
 import { useState } from "react";
 import * as THREE from "three";
 import { Html } from "@react-three/drei";
+import ProjectNode from "../components/ProjectNode";
 
 type PlanetProps = {
-  planetName?: string;
+  planetName: string;
   planetColor: string;
   coords: THREE.Vector3;
   selected: boolean;
-  setSelected: (selected: boolean) => void;
   setCoords: (coords: THREE.Vector3) => void;
+  setCurrPlanet: (currPlanet: string) => void;
+  projects: ProjectData[];
 };
 
-export default function Planet(
-  { planetName, planetColor, setSelected, coords, setCoords }: PlanetProps,
-  selected = true,
-) {
+type ProjectData = {
+  name: string;
+  position: THREE.Vector3;
+};
+
+export default function Planet({
+  planetName,
+  planetColor,
+  selected,
+  coords,
+  setCoords,
+  setCurrPlanet,
+  projects,
+}: PlanetProps) {
   const [hovered, setHovered] = useState(false);
   return (
     <mesh
@@ -29,8 +41,8 @@ export default function Planet(
         document.body.style.cursor = "default";
       }}
       onClick={() => {
-        setSelected(true);
         setCoords(coords);
+        setCurrPlanet(planetName);
       }}
     >
       <sphereGeometry args={[1, 64, 64]} />
@@ -44,6 +56,15 @@ export default function Planet(
           <div className="planet-label">{planetName || "Test Planet"}</div>
         </Html>
       )}
+      <ul>
+        {projects.map((project) => (
+          <ProjectNode
+            name={project.name}
+            position={project.position}
+            onClick={() => console.log(project.name)}
+          />
+        ))}
+      </ul>
     </mesh>
   );
 }
