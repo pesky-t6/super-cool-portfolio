@@ -18,8 +18,8 @@ export default function Scene() {
           planetColor="#01f870"
           selected={currPlanet === "Software Projects"}
           coords={new THREE.Vector3(3, -2, -5)}
-          setCoords={() => setCoords(new THREE.Vector3(3, -2, -5))}
-          setCurrPlanet={() => setCurrPlanet("Software Projects")}
+          setCoords={setCoords}
+          setCurrPlanet={setCurrPlanet}
           projects={[
             {
               name: "SongRater",
@@ -36,8 +36,8 @@ export default function Scene() {
           planetColor="#127be3"
           selected={currPlanet === "Hobbies"}
           coords={new THREE.Vector3(-3, 2, 0)}
-          setCoords={() => setCoords(new THREE.Vector3(-3, 2, 0))}
-          setCurrPlanet={() => setCurrPlanet("Hobbies")}
+          setCoords={setCoords}
+          setCurrPlanet={setCurrPlanet}
           projects={[
             {
               name: "Guitar",
@@ -50,8 +50,8 @@ export default function Scene() {
           planetColor="#e31243"
           selected={currPlanet === "Who am I?"}
           coords={new THREE.Vector3(2, 4, -10)}
-          setCoords={() => setCoords(new THREE.Vector3(2, 4, -10))}
-          setCurrPlanet={() => setCurrPlanet("Who am I?")}
+          setCoords={setCoords}
+          setCurrPlanet={setCurrPlanet}
           projects={[
             {
               name: "A mutant",

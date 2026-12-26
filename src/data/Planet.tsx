@@ -9,7 +9,7 @@ type PlanetProps = {
   coords: THREE.Vector3;
   selected: boolean;
   setCoords: (coords: THREE.Vector3) => void;
-  setCurrPlanet: (currPlanet: string) => void;
+  setCurrPlanet: (currPlanet: string | null) => void;
   projects: ProjectData[];
 };
 
@@ -40,10 +40,17 @@ export default function Planet({
         setHovered(false);
         document.body.style.cursor = "default";
       }}
-      onClick={() => {
-        setCoords(coords);
-        setCurrPlanet(planetName);
-      }}
+      onClick={
+        selected
+          ? () => {
+              setCoords(new THREE.Vector3(0, 0, 6));
+              setCurrPlanet(null);
+            }
+          : () => {
+              setCoords(coords);
+              setCurrPlanet(planetName);
+            }
+      }
     >
       <sphereGeometry args={[1, 64, 64]} />
       <meshStandardMaterial
@@ -56,15 +63,14 @@ export default function Planet({
           <div className="planet-label">{planetName || "Test Planet"}</div>
         </Html>
       )}
-      <ul>
-        {projects.map((project) => (
+      {selected &&
+        projects.map((project) => (
           <ProjectNode
             name={project.name}
             position={project.position}
             onClick={() => console.log(project.name)}
           />
         ))}
-      </ul>
     </mesh>
   );
 }
