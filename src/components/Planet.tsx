@@ -1,7 +1,7 @@
 import { useState } from "react";
 import * as THREE from "three";
 import { Html } from "@react-three/drei";
-import ProjectNode from "../components/ProjectNode";
+import ProjectNode from "./ProjectNode";
 
 type PlanetProps = {
   planetName: string;
@@ -10,12 +10,17 @@ type PlanetProps = {
   selected: boolean;
   setCoords: (coords: THREE.Vector3) => void;
   setCurrPlanet: (currPlanet: string | null) => void;
-  projects: ProjectData[];
+  setCurrNode: (node: nodeData) => void;
+  nodes: nodeData[];
 };
 
-type ProjectData = {
+type nodeData = {
   name: string;
   position: THREE.Vector3;
+  description?: string;
+  technologies?: string[];
+  githubUrl?: string;
+  imageUrl?: string;
 };
 
 export default function Planet({
@@ -25,7 +30,8 @@ export default function Planet({
   coords,
   setCoords,
   setCurrPlanet,
-  projects,
+  setCurrNode,
+  nodes,
 }: PlanetProps) {
   const [hovered, setHovered] = useState(false);
   return (
@@ -64,11 +70,12 @@ export default function Planet({
         </Html>
       )}
       {selected &&
-        projects.map((project) => (
+        nodes.map((node) => (
           <ProjectNode
-            name={project.name}
-            position={project.position}
-            onClick={() => console.log(project.name)}
+            key={node.name}
+            name={node.name}
+            position={node.position}
+            onClick={() => setCurrNode(node)}
           />
         ))}
     </mesh>
