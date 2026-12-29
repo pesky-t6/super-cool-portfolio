@@ -76,6 +76,11 @@ h1 {
   box-shadow: 0 0 15px #a0e8ff;
 }
 
+.project-node.selected .node-icon {
+  background: #a0e8ff;
+  box-shadow: 0 0 15px #a0e8ff;
+}
+
 .node-panel {
   position: fixed;
   top: 5%;

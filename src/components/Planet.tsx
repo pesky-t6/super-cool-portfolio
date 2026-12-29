@@ -1,16 +1,18 @@
 import { useState } from "react";
 import * as THREE from "three";
-import { Html } from "@react-three/drei";
+import { Html, useTexture } from "@react-three/drei";
 import ProjectNode from "./ProjectNode";
+import Atmosphere from "./Atmosphere";
 
 type PlanetProps = {
   planetName: string;
-  planetColor: string;
   coords: THREE.Vector3;
   selected: boolean;
+  currNode: nodeData | null;
   setCoords: (coords: THREE.Vector3) => void;
   setCurrPlanet: (currPlanet: string | null) => void;
-  setCurrNode: (node: nodeData) => void;
+  setCurrNode: (node: nodeData | null) => void;
+  textureURL: string;
   nodes: nodeData[];
 };
 
@@ -25,15 +27,31 @@ type nodeData = {
 
 export default function Planet({
   planetName,
-  planetColor,
   selected,
   coords,
   setCoords,
   setCurrPlanet,
   setCurrNode,
+  currNode,
   nodes,
+  textureURL,
 }: PlanetProps) {
   const [hovered, setHovered] = useState(false);
+  const colorTexture = useTexture(
+    textureURL + "/surface.png",
+    (loadedTexture) => {
+      loadedTexture.colorSpace = THREE.SRGBColorSpace;
+    },
+  );
+  const emissiveTexture = useTexture(
+    textureURL + "/emissive.png",
+    (loadedTexture) => {
+      loadedTexture.colorSpace = THREE.SRGBColorSpace;
+    },
+  );
+  const normalTexture = useTexture(textureURL + "/normal.png");
+  const roughnessTexture = useTexture(textureURL + "/roughness.png");
+  const heightTexture = useTexture(textureURL + "/height.png");
   return (
     <mesh
       position={coords}
@@ -51,6 +69,7 @@ export default function Planet({
           ? () => {
               setCoords(new THREE.Vector3(0, 0, 6));
               setCurrPlanet(null);
+              setCurrNode(null);
             }
           : () => {
               setCoords(coords);
@@ -60,10 +79,19 @@ export default function Planet({
     >
       <sphereGeometry args={[1, 64, 64]} />
       <meshStandardMaterial
-        color={planetColor}
-        roughness={0.65}
-        metalness={0.1}
+        roughness={1.0}
+        metalness={0.0}
+        bumpScale={1}
+        map={colorTexture}
+        normalMap={normalTexture}
+        emissiveMap={emissiveTexture}
+        emissive="#38f41f"
+        emissiveIntensity={5}
+        roughnessMap={roughnessTexture}
+        bumpMap={heightTexture}
+        toneMapped={false}
       />
+      <Atmosphere color="#38f41f" />
       {hovered && (
         <Html position={[0, 1.4, 0]} center>
           <div className="planet-label">{planetName || "Test Planet"}</div>
@@ -75,7 +103,12 @@ export default function Planet({
             key={node.name}
             name={node.name}
             position={node.position}
-            onClick={() => setCurrNode(node)}
+            selected={currNode?.name === node.name}
+            onClick={
+              currNode?.name === node.name
+                ? () => setCurrNode(null)
+                : () => setCurrNode(node)
+            }
           />
         ))}
     </mesh>
