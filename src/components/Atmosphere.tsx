@@ -49,8 +49,8 @@ export default function Atmosphere({ color }: AtmosphereProps) {
                 normalize(vNormal),
                 viewDirection
               )),
-              1.0
-            );
+              3.0
+            ) * 0.1;
 
             gl_FragColor = vec4(
               glowColor,

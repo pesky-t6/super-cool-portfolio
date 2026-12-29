@@ -9,8 +9,12 @@ import { Stars } from "@react-three/drei";
 
 type PlanetData = {
   name: string;
+  color: string;
   position: THREE.Vector3;
   textureURL: string;
+  hasRings: boolean;
+  hasClouds: boolean;
+  hasAtmosphere: boolean;
   nodes: nodeData[];
 };
 
@@ -30,8 +34,12 @@ export default function Scene() {
   const planets: PlanetData[] = [
     {
       name: "Software Projects",
+      color: "#38f41f",
       position: new THREE.Vector3(3, -2, -5),
       textureURL: "/textures/software",
+      hasRings: false,
+      hasClouds: false,
+      hasAtmosphere: true,
       nodes: [
         {
           name: "SongRater",
@@ -45,8 +53,12 @@ export default function Scene() {
     },
     {
       name: "Hobbies",
+      color: "#38f41f",
       position: new THREE.Vector3(-3, 2, 0),
       textureURL: "/textures/software",
+      hasRings: false,
+      hasClouds: false,
+      hasAtmosphere: true,
       nodes: [
         {
           name: "Guitar",
@@ -55,9 +67,13 @@ export default function Scene() {
       ],
     },
     {
-      name: "Who am I",
+      name: "Who Am I",
+      color: "#1f9ff4",
       position: new THREE.Vector3(2, 4, -10),
-      textureURL: "/textures/software",
+      textureURL: "/textures/me",
+      hasRings: true,
+      hasClouds: true,
+      hasAtmosphere: true,
       nodes: [
         {
           name: "A mutant",
@@ -108,6 +124,7 @@ export default function Scene() {
           <Planet
             key={planet.name}
             planetName={planet.name}
+            planetColor={planet.color}
             coords={planet.position}
             selected={currPlanet === planet.name}
             setCoords={setCoords}
@@ -115,6 +132,9 @@ export default function Scene() {
             setCurrNode={setCurrNode}
             currNode={currNode}
             textureURL={planet.textureURL}
+            hasRings={planet.hasRings}
+            hasClouds={planet.hasClouds}
+            hasAtmosphere={planet.hasAtmosphere}
             nodes={planet.nodes}
           />
         ))}
@@ -125,6 +145,7 @@ export default function Scene() {
         <NodePanel node={currNode} onClose={() => setCurrNode(null)} />
       )}
 
+      {/* this shit only uncomment if needed */}
       {/* {currPlanet != null && (
         <button
           className="back-button"

@@ -1,11 +1,15 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import * as THREE from "three";
 import { Html, useTexture } from "@react-three/drei";
 import ProjectNode from "./ProjectNode";
 import Atmosphere from "./Atmosphere";
+import { useFrame } from "@react-three/fiber";
+import { useMemo } from "react";
+import Clouds from "./Clouds";
 
 type PlanetProps = {
   planetName: string;
+  planetColor: string;
   coords: THREE.Vector3;
   selected: boolean;
   currNode: nodeData | null;
@@ -13,6 +17,9 @@ type PlanetProps = {
   setCurrPlanet: (currPlanet: string | null) => void;
   setCurrNode: (node: nodeData | null) => void;
   textureURL: string;
+  hasRings: boolean;
+  hasClouds: boolean;
+  hasAtmosphere: boolean;
   nodes: nodeData[];
 };
 
@@ -25,16 +32,69 @@ type nodeData = {
   imageUrl?: string;
 };
 
+function FlatRing({ textureURL }: { textureURL: string }) {
+  const innerRadius = 1.5;
+  const outerRadius = 2.5;
+
+  const ringTexture = useTexture(textureURL + "/rings.png", (texture) => {
+    texture.colorSpace = THREE.SRGBColorSpace;
+  });
+
+  const geometry = useMemo(() => {
+    const geo = new THREE.RingGeometry(innerRadius, outerRadius, 128, 32);
+
+    const positions = geo.attributes.position;
+    const uv = geo.attributes.uv;
+
+    for (let i = 0; i < positions.count; i++) {
+      const x = positions.getX(i);
+      const y = positions.getY(i);
+
+      const distance = Math.sqrt(x * x + y * y);
+
+      const radialPosition =
+        (distance - innerRadius) / (outerRadius - innerRadius);
+
+      uv.setXY(i, radialPosition, 0.5);
+    }
+
+    uv.needsUpdate = true;
+
+    return geo;
+  }, []);
+
+  return (
+    <mesh
+      geometry={geometry}
+      rotation={[-Math.PI / 3, 0, Math.PI / 8]}
+      raycast={() => {}}
+    >
+      <meshStandardMaterial
+        map={ringTexture}
+        side={THREE.DoubleSide}
+        transparent
+        depthWrite={false}
+        roughness={0.4}
+        metalness={0}
+      />
+    </mesh>
+  );
+}
+
 export default function Planet({
   planetName,
+  planetColor,
   selected,
   coords,
   setCoords,
   setCurrPlanet,
   setCurrNode,
   currNode,
-  nodes,
   textureURL,
+  hasRings,
+  hasClouds,
+  hasAtmosphere,
+  nodes,
 }: PlanetProps) {
   const [hovered, setHovered] = useState(false);
   const colorTexture = useTexture(
@@ -49,68 +109,85 @@ export default function Planet({
       loadedTexture.colorSpace = THREE.SRGBColorSpace;
     },
   );
+
   const normalTexture = useTexture(textureURL + "/normal.png");
   const roughnessTexture = useTexture(textureURL + "/roughness.png");
   const heightTexture = useTexture(textureURL + "/height.png");
+  const cloudTexture = useTexture(textureURL + "/cloud.png");
+
+  const planetRef = useRef<THREE.Mesh>(null);
+
+  useFrame((_, delta) => {
+    if (planetRef.current) {
+      planetRef.current.rotation.y += delta * 0.1;
+    }
+  });
+
   return (
-    <mesh
-      position={coords}
-      scale={hovered && !selected ? 1.08 : 1}
-      onPointerOver={() => {
-        setHovered(true);
-        document.body.style.cursor = "pointer";
-      }}
-      onPointerOut={() => {
-        setHovered(false);
-        document.body.style.cursor = "default";
-      }}
-      onClick={
-        selected
-          ? () => {
-              setCoords(new THREE.Vector3(0, 0, 6));
-              setCurrPlanet(null);
-              setCurrNode(null);
-            }
-          : () => {
-              setCoords(coords);
-              setCurrPlanet(planetName);
-            }
-      }
-    >
-      <sphereGeometry args={[1, 64, 64]} />
-      <meshStandardMaterial
-        roughness={1.0}
-        metalness={0.0}
-        bumpScale={1}
-        map={colorTexture}
-        normalMap={normalTexture}
-        emissiveMap={emissiveTexture}
-        emissive="#38f41f"
-        emissiveIntensity={5}
-        roughnessMap={roughnessTexture}
-        bumpMap={heightTexture}
-        toneMapped={false}
-      />
-      <Atmosphere color="#38f41f" />
-      {hovered && (
-        <Html position={[0, 1.4, 0]} center>
-          <div className="planet-label">{planetName || "Test Planet"}</div>
-        </Html>
-      )}
-      {selected &&
-        nodes.map((node) => (
-          <ProjectNode
-            key={node.name}
-            name={node.name}
-            position={node.position}
-            selected={currNode?.name === node.name}
-            onClick={
-              currNode?.name === node.name
-                ? () => setCurrNode(null)
-                : () => setCurrNode(node)
-            }
-          />
-        ))}
-    </mesh>
+    <group>
+      <mesh
+        ref={planetRef}
+        position={coords}
+        scale={hovered && !selected ? 1.08 : 1}
+        onPointerOver={() => {
+          setHovered(true);
+          document.body.style.cursor = "pointer";
+        }}
+        onPointerOut={() => {
+          setHovered(false);
+          document.body.style.cursor = "default";
+        }}
+        onClick={
+          selected
+            ? () => {
+                setCoords(new THREE.Vector3(0, 0, 6));
+                setCurrPlanet(null);
+                setCurrNode(null);
+              }
+            : () => {
+                setCoords(coords);
+                setCurrPlanet(planetName);
+              }
+        }
+      >
+        <sphereGeometry args={[1, 64, 64]} />
+        <meshStandardMaterial
+          roughness={1.0}
+          metalness={0.0}
+          bumpScale={1}
+          map={colorTexture}
+          normalMap={normalTexture}
+          emissiveMap={emissiveTexture}
+          emissive="#38f41f"
+          emissiveIntensity={5}
+          roughnessMap={roughnessTexture}
+          bumpMap={heightTexture}
+          toneMapped={false}
+        />
+
+        {hasAtmosphere && <Atmosphere color={planetColor} />}
+        {hasClouds && <Clouds cloudTexture={cloudTexture} />}
+        {hasRings && <FlatRing textureURL={textureURL} />}
+        {hovered && (
+          <Html position={[0, 1.4, 0]} center>
+            <div className="planet-label">{planetName || "Test Planet"}</div>
+          </Html>
+        )}
+        {selected &&
+          nodes.map((node) => (
+            <ProjectNode
+              key={node.name}
+              name={node.name}
+              position={node.position}
+              selected={currNode?.name === node.name}
+              onClick={
+                currNode?.name === node.name
+                  ? () => setCurrNode(null)
+                  : () => setCurrNode(node)
+              }
+            />
+          ))}
+      </mesh>
+    </group>
   );
 }

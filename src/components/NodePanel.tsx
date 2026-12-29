@@ -17,7 +17,7 @@ type ProjectProps = {
 export default function ProjectPanel({ node, onClose }: ProjectProps) {
   return (
     <aside className="node-panel">
-      <button className="panel-close" onClick={onClose}>
+      <button className="node-close" onClick={onClose}>
         Close
       </button>
 
