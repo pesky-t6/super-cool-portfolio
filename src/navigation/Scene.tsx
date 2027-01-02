@@ -15,6 +15,7 @@ type PlanetData = {
   hasRings: boolean;
   hasClouds: boolean;
   hasAtmosphere: boolean;
+  spinSpeed: number;
   nodes: nodeData[];
 };
 
@@ -40,6 +41,7 @@ export default function Scene() {
       hasRings: false,
       hasClouds: false,
       hasAtmosphere: true,
+      spinSpeed: 1,
       nodes: [
         {
           name: "SongRater",
@@ -59,6 +61,7 @@ export default function Scene() {
       hasRings: false,
       hasClouds: false,
       hasAtmosphere: true,
+      spinSpeed: 1.4,
       nodes: [
         {
           name: "Guitar",
@@ -74,6 +77,7 @@ export default function Scene() {
       hasRings: true,
       hasClouds: true,
       hasAtmosphere: true,
+      spinSpeed: 0.8,
       nodes: [
         {
           name: "A mutant",
@@ -135,6 +139,7 @@ export default function Scene() {
             hasRings={planet.hasRings}
             hasClouds={planet.hasClouds}
             hasAtmosphere={planet.hasAtmosphere}
+            spinSpeed={planet.spinSpeed}
             nodes={planet.nodes}
           />
         ))}

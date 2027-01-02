@@ -20,6 +20,7 @@ type PlanetProps = {
   hasRings: boolean;
   hasClouds: boolean;
   hasAtmosphere: boolean;
+  spinSpeed: number;
   nodes: nodeData[];
 };
 
@@ -94,6 +95,7 @@ export default function Planet({
   hasRings,
   hasClouds,
   hasAtmosphere,
+  spinSpeed,
   nodes,
 }: PlanetProps) {
   const [hovered, setHovered] = useState(false);
@@ -122,13 +124,13 @@ export default function Planet({
 
   useFrame((_, delta) => {
     if (planetRef.current) {
-      planetRef.current.rotation.y += delta * 0.1;
+      planetRef.current.rotation.y += delta * 0.1 * spinSpeed;
     }
     if (ringRef.current) {
-      ringRef.current.rotation.y += delta * 0.05;
+      ringRef.current.rotation.y += delta * 0.05 * spinSpeed;
     }
     if (cloudRef.current) {
-      cloudRef.current.rotation.y += delta * 0.08;
+      cloudRef.current.rotation.y += delta * 0.08 * spinSpeed;
     }
   });
 
