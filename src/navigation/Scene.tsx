@@ -143,7 +143,11 @@ export default function Scene() {
             nodes={planet.nodes}
           />
         ))}
-        <CameraController coords={coords} />
+        <CameraController
+          coords={coords}
+          selectedPlanet={currPlanet !== null}
+          panelOpen={currNode !== null}
+        />
       </Canvas>
 
       {currNode && (

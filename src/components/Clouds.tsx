@@ -6,7 +6,7 @@ type CloudProps = {
 
 export default function Clouds({ cloudTexture }: CloudProps) {
   return (
-    <mesh scale={1.015}>
+    <mesh scale={1.085}>
       <sphereGeometry args={[1, 64, 64]} />
       <meshStandardMaterial
         color="#dddddd"

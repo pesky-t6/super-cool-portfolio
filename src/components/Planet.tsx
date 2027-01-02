@@ -167,7 +167,7 @@ export default function Planet({
           map={colorTexture}
           normalMap={normalTexture}
           emissiveMap={emissiveTexture}
-          emissive="#38f41f"
+          emissive={planetColor}
           emissiveIntensity={5}
           roughnessMap={roughnessTexture}
           bumpMap={heightTexture}
