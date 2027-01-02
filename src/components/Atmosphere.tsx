@@ -6,7 +6,7 @@ type AtmosphereProps = {
 
 export default function Atmosphere({ color }: AtmosphereProps) {
   return (
-    <mesh scale={1.06} raycast={() => {}}>
+    <mesh scale={1.1} raycast={() => {}}>
       <sphereGeometry args={[1, 64, 64]} />
 
       <shaderMaterial

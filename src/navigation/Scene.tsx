@@ -53,9 +53,9 @@ export default function Scene() {
     },
     {
       name: "Hobbies",
-      color: "#38f41f",
+      color: "#f41fa2",
       position: new THREE.Vector3(-3, 2, 0),
-      textureURL: "/textures/software",
+      textureURL: "/textures/hobbies",
       hasRings: false,
       hasClouds: false,
       hasAtmosphere: true,

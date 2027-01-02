@@ -114,21 +114,28 @@ export default function Planet({
   const roughnessTexture = useTexture(textureURL + "/roughness.png");
   const heightTexture = useTexture(textureURL + "/height.png");
   const cloudTexture = useTexture(textureURL + "/cloud.png");
+  const displacementTexture = useTexture(textureURL + "/displacement.png");
 
   const planetRef = useRef<THREE.Mesh>(null);
+  const ringRef = useRef<THREE.Mesh>(null);
+  const cloudRef = useRef<THREE.Mesh>(null);
 
   useFrame((_, delta) => {
     if (planetRef.current) {
       planetRef.current.rotation.y += delta * 0.1;
     }
+    if (ringRef.current) {
+      ringRef.current.rotation.y += delta * 0.05;
+    }
+    if (cloudRef.current) {
+      cloudRef.current.rotation.y += delta * 0.08;
+    }
   });
 
   return (
-    <group>
+    <group position={coords} scale={hovered && !selected ? 1.08 : 1}>
       <mesh
         ref={planetRef}
-        position={coords}
-        scale={hovered && !selected ? 1.08 : 1}
         onPointerOver={() => {
           setHovered(true);
           document.body.style.cursor = "pointer";
@@ -163,11 +170,10 @@ export default function Planet({
           roughnessMap={roughnessTexture}
           bumpMap={heightTexture}
           toneMapped={false}
+          displacementMap={displacementTexture}
+          displacementScale={0.1}
         />
-
         {hasAtmosphere && <Atmosphere color={planetColor} />}
-        {hasClouds && <Clouds cloudTexture={cloudTexture} />}
-        {hasRings && <FlatRing textureURL={textureURL} />}
         {hovered && (
           <Html position={[0, 1.4, 0]} center>
             <div className="planet-label">{planetName || "Test Planet"}</div>
@@ -187,6 +193,12 @@ export default function Planet({
               }
             />
           ))}
+      </mesh>
+      <mesh ref={cloudRef}>
+        {hasClouds && <Clouds cloudTexture={cloudTexture} />}
+      </mesh>
+      <mesh ref={ringRef}>
+        {hasRings && <FlatRing textureURL={textureURL} />}
       </mesh>
     </group>
   );
